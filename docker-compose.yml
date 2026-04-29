@@ -1,0 +1,56 @@
+version: "3.9"
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: localchat-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - FAST_API_HOST=0.0.0.0
+      - FAST_API_PORT=8000
+      - ADMIN_USERNAME=${ADMIN_USERNAME:-admin}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-changeme}
+      - JWT_SECRET=${JWT_SECRET:-your-secret-key}
+      - LLM_RUNTIME=${LLM_RUNTIME:-ollama}
+      - LLM_BASE_URL=${LLM_BASE_URL:-http://host.docker.internal:11434}
+      - LLM_MODEL=${LLM_MODEL:-mistral}
+      - LLM_TIMEOUT=${LLM_TIMEOUT:-120}
+      - EMBED_MODEL=${EMBED_MODEL:-all-MiniLM-L6-v2}
+      - EMBED_BATCH_SIZE=${EMBED_BATCH_SIZE:-32}
+      - CHUNK_SIZE=${CHUNK_SIZE:-512}
+      - CHUNK_OVERLAP=${CHUNK_OVERLAP:-64}
+      - RAG_TOP_K=${RAG_TOP_K:-5}
+      - RAG_MIN_SCORE=${RAG_MIN_SCORE:-0.35}
+      - GITHUB_TOKEN=${GITHUB_TOKEN:-}
+      - DB_PATH=${DB_PATH:-/data/localchat.db}
+      - MAX_FETCH_SIZE_MB=${MAX_FETCH_SIZE_MB:-10}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    volumes:
+      - ./data:/data
+    networks:
+      - localchat
+    depends_on:
+      - nginx
+
+  nginx:
+    image: nginx:alpine
+    container_name: localchat-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./frontend:/usr/share/nginx/html:ro
+    networks:
+      - localchat
+    depends_on:
+      - backend
+
+networks:
+  localchat:
+    driver: bridge
+
+volumes:
+  data:

@@ -1,0 +1,129 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "localchat"
+version = "0.1.0"
+description = "Local-first intranet RAG chatbot — no API key, no cloud"
+readme = "README.md"
+requires-python = ">=3.12"
+license = {text = "MIT"}
+authors = [{name = "Emmanuel Joliet", email = "ejoliet@example.com"}]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Web Environment",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3.12",
+    "Framework :: FastAPI",
+    "Topic :: Internet :: WWW/HTTP",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4",
+    "pytest-asyncio>=0.21",
+    "pytest-cov>=4.1",
+    "httpx>=0.25",
+    "respx>=0.21",
+    "ruff>=0.1",
+    "mypy>=1.7",
+    "types-requests>=2.31",
+]
+
+[project.dependencies]
+"fastapi" = ">=0.104"
+"uvicorn[standard]" = ">=0.24"
+"sqlalchemy[asyncio]" = ">=2.0"
+"aiosqlite" = ">=0.19"
+"sqlite-vec" = ">=0.1"
+"sentence-transformers" = ">=2.2"
+"trafilatura" = ">=1.6"
+"httpx" = ">=0.25"
+"python-jose[cryptography]" = ">=3.3"
+"passlib[bcrypt]" = ">=1.7"
+"pydantic>=2.0"
+"pydantic-settings>=2.0"
+"python-dotenv>=1.0"
+"PyGithub>=2.0"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["backend", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",      # pycodestyle
+    "F",           # pyflakes
+    "I",           # isort
+    "B",           # flake8-bugbear
+    "UP",          # pyupgrade
+    "ARG",         # flake8-unused-arguments
+    "SIM",         # flake8-simplify
+]
+ignore = ["E501", "W291"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["backend"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_untyped_calls = true
+check_untyped_defs = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+warn_unreachable = true
+strict_equality = true
+
+[[tool.mypy.overrides]]
+module = [
+    "sentence_transformers",
+    "trafilatura",
+    "github",
+]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+minversion = "7.4"
+testpaths = ["tests"]
+python_files = "test_*.py"
+python_classes = "Test*"
+python_functions = "test_*"
+asyncio_mode = "auto"
+addopts = "--strict-markers -v"
+markers = [
+    "unit: unit tests (no network, no LLM)",
+    "integration: integration tests (requires running stack)",
+    "slow: slow tests",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["backend"]
+omit = [
+    "*/tests/*",
+    "*/venv/*",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "@abstractmethod",
+    "if TYPE_CHECKING:",
+]
+fail_under = 80
+precision = 2
